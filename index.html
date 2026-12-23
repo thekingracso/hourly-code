@@ -1,55 +1,70 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <title>Hourly Code</title>
-    <style>
-      body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100vh;
-        margin: 0;
-        background-color: #f4f4f9;
-        color: #222;
-      }
-      #pin {
-        font-size: 4rem;
-        font-weight: bold;
-        letter-spacing: 0.5rem;
-        margin: 20px 0;
-        padding: 15px 30px;
-        background: white;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      }
-      button {
-        font-size: 1.1rem;
-        padding: 12px 24px;
-        background-color: #0969da;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      button:hover {
-        background-color: #0858b9;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>Your 4-Digit PIN</h1>
-    <div id="pin">0000</div>
-    <button onclick="generatePin()">Generate New PIN</button>
+<head>
+  <title>Hourly Code</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f4f4f9;
+      color: #222;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    #pin {
+      font-size: 4rem;
+      font-weight: bold;
+      letter-spacing: 0.5rem;
+      margin: 20px 0;
+      padding: 20px 40px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    #timer {
+      font-size: 1rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <h1>Current Hourly Code</h1>
+  <div id="pin">----</div>
+  <div id="timer">Next code in --:--</div>
 
-    <script>
-      function generatePin() {
-        const pin = Math.floor(1000 + Math.random() * 9000);
-        document.getElementById("pin").textContent = pin;
-      }
-      // Generate one as soon as the page loads
-      generatePin();
-    </script>
-  </body>
+  <script>
+    function getHourlyPin(date) {
+      // Combine date and hour into a seed so it stays the same all hour
+      const seed =
+        date.getUTCFullYear() * 1000000 +
+        (date.getUTCMonth() + 1) * 10000 +
+        date.getUTCDate() * 100 +
+        date.getUTCHours();
+
+      // Mix the seed to get a pseudo-random 4-digit number
+      const hash = Math.sin(seed * 12.9898) * 43758.5453;
+      const pin = Math.floor((hash - Math.floor(hash)) * 10000);
+      return String(pin).padStart(4, "0");
+    }
+
+    function updateDisplay() {
+      const now = new Date();
+      document.getElementById("pin").textContent = getHourlyPin(now);
+
+      const minsLeft = 59 - now.getMinutes();
+      const secsLeft = 59 - now.getSeconds();
+      document.getElementById("timer").textContent =
+        `Next code in ${String(minsLeft).padStart(2, "0")}:${String(secsLeft).padStart(2, "0")}`;
+    }
+
+    updateDisplay();
+    setInterval(updateDisplay, 1000);
+  </script>
+</body>
 </html>
